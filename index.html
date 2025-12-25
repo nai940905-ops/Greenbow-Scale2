@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>The Greenbow Scale | 深度行為評估系統</title>
+    <style>
+        :root {
+            --primary: #2C5E2E;
+            --accent: #D4AF37;
+            --paper: #f4f1ea;
+            --black: #1a1a1a;
+            --gump-blue: #3498db;
+            --smart-red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif, "微軟正黑體";
+            margin: 0; background: var(--paper); color: var(--black);
+            overflow-x: hidden; scroll-behavior: smooth;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; color: white; text-align: center;
+        }
+
+        .hero h1 { font-size: 4rem; margin: 0; letter-spacing: 5px; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+        .hero p { font-size: 1.5rem; font-style: italic; opacity: 0.9; margin-top: 10px; }
+
+        /* Quiz Section */
+        .section { padding: 80px 20px; text-align: center; max-width: 950px; margin: auto; }
+        
+        .quiz-container {
+            background: white; padding: 40px; border-radius: 5px;
+            box-shadow: 15px 15px 0px var(--primary); border: 1px solid #ddd;
+            margin-top: 30px; transition: all 0.3s;
+        }
+
+        .scenario-text { font-size: 1.6rem; font-weight: bold; min-height: 100px; margin-bottom: 20px; color: var(--primary); line-height: 1.4; }
+        
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .option {
+            padding: 30px 20px; border: 2px solid #eee; cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column; align-items: center; border-radius: 10px;
+            height: 100%; justify-content: flex-start;
+        }
+
+        .option:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .opt-smart:hover { border-color: var(--smart-red); background-color: #fffafa; }
+        .opt-gump:hover { border-color: var(--gump-blue); background-color: #f0f8ff; }
+
+        .option .icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .option strong { font-size: 1.2rem; margin-bottom: 8px; }
+        .option small { color: #777; line-height: 1.4; text-align: center; }
+
+        /* Result Area */
+        #result-area { display: none; animation: fadeIn 1s; }
+        .result-card { background: var(--primary); color: white; padding: 40px; border-radius: 10px; margin-top: 20px; }
+
+        /* Slider Section */
+        .slider-container {
+            position: relative; width: 100%; height: 500px; overflow: hidden;
+            margin-top: 30px; border: 10px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .before, .after {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+        }
+
+        .before { background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1500&q=80'); }
+        .after {
+            background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1500&q=80');
+            width: 50%; z-index: 2; border-right: 4px solid var(--accent);
+        }
+
+        .slider-label {
+            position: absolute; bottom: 20px; color: white; font-size: 1.8rem;
+            font-weight: bold; text-shadow: 2px 2px 8px black; pointer-events: none;
+        }
+
+        input[type="range"] {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; cursor: ew-resize; opacity: 0; margin: 0;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .feather {
+            position: fixed; top: -50px; left: 15%; font-size: 40px;
+            animation: featherFall 15s infinite linear; opacity: 0.2; pointer-events: none; z-index: 100;
+        }
+        @keyframes featherFall { 0% { transform: translate(0,0) rotate(0deg); } 100% { transform: translate(70vw, 110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="feather">🪶</div>
+
+<section class="hero">
+    <h1>THE GREENBOW SCALE</h1>
+    <p>“Don't look for a genius on paper; look for a Gump in practice.”</p>
+    <button onclick="document.getElementById('quiz-anchor').scrollIntoView({behavior:'smooth'})" 
+            style="background:transparent; border:2px solid white; color:white; padding:12px 30px; font-size:1.2rem; cursor:pointer; margin-top:30px;">
+        開始深度行為測試
+    </button>
+</section>
+
+<div id="quiz-anchor"></div>
+
+<section class="section">
+    <h2 style="letter-spacing: 2px;">行為情境模擬：G.U.M.P 評估系統</h2>
+    
+    <div class="quiz-container" id="quiz-box">
+        <div class="scenario-text" id="q-text">情境：面試官在走廊不小心撒落了大量文件，此時距離你面試開始只剩 1 分鐘。</div>
+        
+        <div class="options">
+            <div class="option opt-smart" onclick="handleChoice('smart')">
+                <span class="icon" id="icon-a">🏃‍♂️</span>
+                <strong id="title-a">忽略並快步進入面試室</strong>
+                <small id="desc-a">效率優先：準時出席是職場基本禮儀，意外不應影響進度。</small>
+            </div>
+            
+            <div class="option opt-gump" onclick="handleChoice('gump')">
+                <span class="icon" id="icon-b">🤝</span>
+                <strong id="title-b">停下來幫忙撿起所有文件</strong>
+                <small id="desc-b">品格優先：人與人的連結重於形式，伸出援手是本能反應。</small>
+            </div>
+        </div>
+        <p id="progress" style="margin-top: 25px; color: #999;">進度：1 / 5</p>
+    </div>
+
+    <div id="result-area">
+        <div class="result-card">
+            <h2 id="res-type" style="font-size: 2.5rem; margin-bottom: 10px;">分析中...</h2>
+            <p id="res-desc" style="font-size: 1.2rem; line-height: 1.6;"></p>
+            <button onclick="location.reload()" style="background:var(--accent); border:none; color:var(--primary); padding:10px 25px; font-weight:bold; cursor:pointer; margin-top:20px;">重新測試</button>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2 style="letter-spacing: 2px;">10 年後的對照：預測 vs 現實</h2>
+    <div class="slider-container">
+        <div class="before"></div>
+        <div class="after" id="after-img"></div>
+        <div class="slider-label" style="left: 20px;">1950: 權威的判定 (IQ 75)</div>
+        <div class="slider-label" style="right: 20px;">1960: 成就的實證 (GUMP)</div>
+        <input type="range" min="0" max="100" value="50" oninput="moveSlider(this.value)">
+    </div>
+</section>
+
+<script>
+    const questions = [
+        {
+            t: "情境：長官要求組裝10支步槍，你已經提前精準完成。此時長官去忙別的事，沒有人看著你。",
+            a: { icon: "☕", title: "稍作休息，節省體力", desc: "變通：既然已經達標，應尋求工作與休息的平衡點。" },
+            b: { icon: "🔧", title: "繼續組裝第 11 支", desc: "毅力：既然任務是組裝，我就會持續進行，直到被終止。" }
+        },
+        {
+            t: "情境：你在球場上持球衝鋒，全場都在尖叫，你的教練大喊著要你「跑」。你已經跑過得分線了。",
+            a: { icon: "🛑", title: "立刻停下與隊友慶祝", desc: "聰明：目的已經達成（得分），應見好就收。" },
+            b: { icon: "🏃", title: "穿過球場繼續跑出校門", desc: "專注：長官（教練）叫我跑，我就會一直跑下去。" }
+        },
+        {
+            t: "情境：你的一位朋友去世了，你利用他的點子賺了大錢。雖然沒有任何法律契約，但你們曾口頭承諾平分收益。",
+            a: { icon: "🏢", title: "以他的名義捐款做公關", desc: "策略：法律上我無須負責，但捐款能提升個人形象。" },
+            b: { icon: "✉️", title: "分一半利潤給他的家人", desc: "誠信：對我來說，承諾過的每一句話都是法律。" }
+        },
+        {
+            t: "情境：你的主管（丹中尉）因為遭受挫折而對你辱罵。此時公司發生危機，所有人都離開了他。",
+            a: { icon: "🚶", title: "跟隨大家離開，尋找新機會", desc: "靈活：主管的狀態已經無法領導，不應讓自己被拖累。" },
+            b: { icon: "🤝", title: "留下來默默支持他", desc: "忠誠：不管他如何待我，只要他在位一天，他就是我的領導。" }
+        }
+    ];
+
+    let currentIdx = 0;
+    let scoreGump = 0;
+    let scoreSmart = 0;
+
+    function handleChoice(type) {
+        if (type === 'gump') scoreGump++;
+        else scoreSmart++;
+
+        if (currentIdx < questions.length) {
+            const q = questions[currentIdx];
+            const box = document.getElementById('quiz-box');
+            box.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                document.getElementById('q-text').innerText = "情境：" + q.t;
+                document.getElementById('icon-a').innerText = q.a.icon;
+                document.getElementById('title-a').innerText = q.a.title;
+                document.getElementById('desc-a').innerText = q.a.desc;
+                document.getElementById('icon-b').innerText = q.b.icon;
+                document.getElementById('title-b').innerText = q.b.title;
+                document.getElementById('desc-b').innerText = q.b.desc;
+                
+                document.getElementById('progress').innerText = `進度：${currentIdx + 2} / 5`;
+                box.style.opacity = '1';
+                currentIdx++;
+            }, 300);
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-box').style.display = 'none';
+        const resArea = document.getElementById('result-area');
+        resArea.style.display = 'block';
+
+        const resTitle = document.getElementById('res-type');
+        const resDesc = document.getElementById('res-desc');
+
+        if (scoreGump >= 3) {
+            resTitle.innerText = "評估結果：純粹的阿甘型 (The Pure Gump)";
+            resDesc.innerText = "您的 G.U.M.P 指標極高。您擁有這個時代最罕見的「傻勁」——一種不計代價的誠實與堅持。您不會被效率的假象迷惑，是能將公司使命執行到底的頂尖人才。";
+        } else {
+            resTitle.innerText = "評估結果：策略家型 (The Strategist)";
+            resDesc.innerText = "您具備極高的適應力與理性。您在決策時會考慮成本與回報，這在管理崗位上非常有用。但在關鍵時刻，請記得阿甘的智慧：有時候，「不計算」才是最高級的策略。";
+        }
+    }
+
+    function moveSlider(val) {
+        document.getElementById('after-img').style.width = val + '%';
+    }
+</script>
+
+</body>
+</html>
